@@ -73,9 +73,32 @@
       <input type="text" id="redis-key" name="redis-key">
     </div>
     <p class="note">Note: Ensure your Redis server is on a trusted network or secured (e.g., via SSL/TLS proxy or firewall) as data is sent unencrypted over TCP.</p>
+    <div>
+      <label for="redis-db">Database:</label>
+      <select id="redis-db" name="redis-db">
+        <!-- Options will be populated by JS, but good to have a default or a few common ones -->
+        <option value="0">0</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="11">11</option>
+        <option value="12">12</option>
+        <option value="13">13</option>
+        <option value="14">14</option>
+        <option value="15">15</option>
+      </select>
+    </div>
     <div class="button-group">
       <button id="save-redis-config">Save Config</button>
       <button id="export-cookies-redis">Export Cookies to Redis</button>
+      <button id="test-redis-connection">Test Connection</button>
     </div>
     <div id="redis-status" class="status"></div>
   </fieldset>
@@ -89,6 +112,7 @@
     <p class="note">Note: It is strongly recommended to use an HTTPS URL for the backend API to ensure secure communication.</p>
     <div class="button-group">
         <button id="save-oracle-config">Save API URL</button>
+        <button id="test-oracle-connection">Test Connection</button>
     </div>
     <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
     <div>

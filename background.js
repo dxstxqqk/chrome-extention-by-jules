@@ -248,6 +248,91 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     })();
     
     return true; // Indicates that the response will be sent asynchronously
+  } else if (message.type === 'TEST_REDIS_CONNECTION') {
+    console.log('Background.js: Received TEST_REDIS_CONNECTION message', message);
+    const { host, port, password, db } = message.payload;
+
+    if (!host || !port) {
+      sendResponse({ success: false, error: 'Invalid Redis host or port for test.' });
+      return true; // Keep channel open for async response if needed, though here it's sync
+    }
+
+    (async () => {
+      let localSocketId;
+      try {
+        localSocketId = await createRedisSocket();
+        await connectRedisSocket(localSocketId, host, parseInt(port, 10));
+
+        if (password) {
+          const authCommand = encodeRespCommand(['AUTH', password]);
+          await sendRedisSocketData(localSocketId, authCommand);
+          const authResponse = await waitForRedisResponse();
+          if (authResponse !== 'OK') throw new Error(`Authentication failed: ${authResponse}`);
+        }
+
+        const selectedDb = parseInt(db, 10);
+        // DB 0 is default and doesn't need explicit SELECT for PING.
+        // Also, some Redis versions or configurations might not return 'OK' for SELECT 0
+        // if it's already the current DB, or might even error.
+        // It's safer to only send SELECT if db is non-zero.
+        if (!isNaN(selectedDb) && selectedDb !== 0) {
+          const selectCommand = encodeRespCommand(['SELECT', String(selectedDb)]); // Ensure db is string for RESP
+          await sendRedisSocketData(localSocketId, selectCommand);
+          const selectResponse = await waitForRedisResponse();
+          if (selectResponse !== 'OK') throw new Error(`SELECT DB ${selectedDb} failed: ${selectResponse}`);
+        }
+
+        const pingCommand = encodeRespCommand(['PING']);
+        await sendRedisSocketData(localSocketId, pingCommand);
+        const pingResponse = await waitForRedisResponse();
+        // PING usually returns 'PONG' (as a simple string response, so decoder gives 'PONG')
+        if (pingResponse !== 'PONG') throw new Error(`PING failed. Expected 'PONG', got '${pingResponse}'`);
+
+        sendResponse({ success: true, message: `Successfully connected to Redis, selected DB ${selectedDb}, and PING response: ${pingResponse}` });
+      } catch (err) {
+        sendResponse({ success: false, error: `Redis connection test failed: ${err.message}` });
+      } finally {
+        if (localSocketId) await disconnectRedisSocket(localSocketId);
+      }
+    })();
+    return true; // Indicates that the response will be sent asynchronously
+  } else if (message.type === 'TEST_ORACLE_CONNECTION') {
+    console.log('Background.js: Received TEST_ORACLE_CONNECTION message', message);
+    const { backendUrl } = message.payload;
+
+    if (!backendUrl || !backendUrl.trim().toLowerCase().startsWith('http')) {
+      sendResponse({ success: false, error: 'Invalid Backend API URL for test. Must be HTTP/HTTPS.' });
+      return true;
+    }
+
+    (async () => {
+      try {
+        // Attempt a simple GET request. Some backends might expect POST for health checks.
+        // For a generic test, a GET to the base URL or a common health endpoint like /health or /status is often used.
+        // If the provided URL is the *exact* endpoint for queries, a GET might not be appropriate.
+        // However, for a basic "is it reachable and responding?" test, fetch is fine.
+        const response = await fetch(backendUrl, { method: 'GET', mode: 'cors' }); // mode: 'cors' is default for fetch from extension
+
+        if (response.ok) {
+          // Consider response.status if specific codes are more meaningful
+          // For example, some health checks return 200, others 204
+          sendResponse({ success: true, message: `Successfully connected to Oracle backend API. Status: ${response.status}` });
+        } else {
+          sendResponse({
+            success: false,
+            error: `Oracle backend API test failed. Status: ${response.status} - ${response.statusText}`
+          });
+        }
+      } catch (error) {
+        // Network errors, DNS issues, server not reachable etc.
+        console.error('Background.js: Error during Oracle backend test fetch:', error);
+        sendResponse({
+          success: false,
+          error: `Oracle backend API test failed: Network error or server unreachable. ${error.message}`
+        });
+      }
+    })();
+    return true; // Indicates that the response will be sent asynchronously
   }
 });
 
