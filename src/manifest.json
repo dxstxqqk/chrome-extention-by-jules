@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "My Chrome Extension",
+  "version": "1.0",
+  "description": "A basic Chrome extension.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "cookies"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "sockets": {
+    "tcp": {
+      "connect": "*"
+    }
+  }
+}
