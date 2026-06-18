@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Chrome Extension</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 10px; font-size: 14px; width: 350px; /* Adjusted width for better layout */ }
+    h1 { font-size: 18px; text-align: center; margin-bottom: 15px; }
+    fieldset { border: 1px solid #ccc; border-radius: 4px; padding: 10px; margin-bottom: 15px; }
+    legend { font-weight: bold; padding: 0 5px; }
+    div { margin-bottom: 10px; }
+    label { display: inline-block; width: 100px; vertical-align: top; }
+    input[type="text"], input[type="password"], textarea {
+      width: calc(100% - 125px); /* Adjusted for label width and padding */
+      padding: 6px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      box-sizing: border-box;
+    }
+    textarea { min-height: 60px; }
+    button {
+      padding: 8px 15px; /* Slightly more padding */
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-right: 5px; /* Spacing between buttons if they are inline */
+    }
+    button:disabled { background-color: #aaa; cursor: not-allowed; }
+    button:hover:not(:disabled) { background-color: #0056b3; }
+    .button-group { margin-top: 5px; } /* For grouping buttons */
+    p.note { font-size: 11px; color: #555; margin-top: 2px; margin-bottom: 8px; }
+    pre {
+      background-color: #f0f0f0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      min-height: 50px;
+    }
+    .status {
+      padding: 8px; /* More padding for status */
+      border-radius: 3px;
+      margin-top: 5px;
+      font-size: 13px; /* Slightly larger status font */
+    }
+    .status.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .status.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .status.info { background-color: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+  </style>
+</head>
+<body>
+  <h1>Extension Control Panel</h1>
+
+  <fieldset>
+    <legend>Redis Interaction</legend>
+    <div>
+      <label for="redis-host">Host:</label>
+      <input type="text" id="redis-host" name="redis-host">
+    </div>
+    <div>
+      <label for="redis-port">Port:</label>
+      <input type="text" id="redis-port" name="redis-port">
+    </div>
+    <div>
+      <label for="redis-password">Password:</label>
+      <input type="password" id="redis-password" name="redis-password">
+    </div>
+    <div>
+      <label for="redis-key">Storage Key:</label>
+      <input type="text" id="redis-key" name="redis-key">
+    </div>
+    <p class="note">Note: Ensure your Redis server is on a trusted network or secured (e.g., via SSL/TLS proxy or firewall) as data is sent unencrypted over TCP.</p>
+    <div>
+      <label for="redis-db">Database:</label>
+      <select id="redis-db" name="redis-db">
+        <!-- Options will be populated by JS, but good to have a default or a few common ones -->
+        <option value="0">0</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="11">11</option>
+        <option value="12">12</option>
+        <option value="13">13</option>
+        <option value="14">14</option>
+        <option value="15">15</option>
+      </select>
+    </div>
+    <div class="button-group">
+      <button id="save-redis-config">Save Config</button>
+      <button id="export-cookies-redis">Export Cookies to Redis</button>
+      <button id="test-redis-connection">Test Connection</button>
+    </div>
+    <div id="redis-status" class="status"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Oracle Database Interaction</legend>
+    <div>
+      <label for="oracle-backend-url">Backend API URL:</label>
+      <input type="text" id="oracle-backend-url" name="oracle-backend-url">
+    </div>
+    <p class="note">Note: It is strongly recommended to use an HTTPS URL for the backend API to ensure secure communication.</p>
+    <div class="button-group">
+        <button id="save-oracle-config">Save API URL</button>
+        <button id="test-oracle-connection">Test Connection</button>
+    </div>
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+    <div>
+      <label for="sql-query-input">SQL Query:</label>
+      <textarea id="sql-query-input" name="sql-query-input" rows="4"></textarea>
+    </div>
+    <div class="button-group">
+      <button id="execute-sql-query">Execute SQL Query</button>
+    </div>
+    <h2>Query Results:</h2>
+    <pre id="sql-query-results"></pre>
+    <div id="oracle-status" class="status"></div>
+  </fieldset>
+
+  <script src="popup.js"></script>
+</body>
+</html>
